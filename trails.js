@@ -23,7 +23,9 @@ window.STORY_TRAILS = [
     "q": "How many days and nights did the rain fall?",
     "a": "FORTY",
     "alt": [
-     "40"
+     "40",
+     "forty days",
+     "40 days"
     ],
     "ref": "Genesis 7:12"
    },
