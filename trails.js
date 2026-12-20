@@ -176,7 +176,7 @@ window.STORY_TRAILS = [
     ],
     "ref": "Genesis 15:5",
     "wrong": [
-     "Sand",
+     "Camels",
      "Sheep",
      "Clouds"
     ]

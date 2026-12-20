@@ -27,7 +27,7 @@ Trail id: abraham
 | 1 | Which nephew went with Abram when he left Haran? | LOT |  | Ishmael; Laban; Esau | Genesis 12:4 |
 | 2 | Where did Abram go because of the famine? | EGYPT |  | Gerar; Haran; Ur | Genesis 12:10 |
 | 3 | Who was king of Salem and brought out bread and wine? | MELCHIZEDEK | Melchisedec | Abimelech; Pharaoh; Bera | Genesis 14:18 |
-| 4 | What was Abram told to try to count? | STARS | the stars | Sand; Sheep; Clouds | Genesis 15:5 |
+| 4 | What was Abram told to try to count? | STARS | the stars | Camels; Sheep; Clouds | Genesis 15:5 |
 | 5 | What was the name of Sarai's Egyptian maidservant? | HAGAR |  | Keturah; Zilpah; Bilhah | Genesis 16:1 |
 | 6 | What new name did God give Abram? | ABRAHAM |  | Israel; Isaac; Sarah | Genesis 17:5 |
 | 7 | What name was Abraham told to give Sarah's son? | ISAAC |  | Ishmael; Jacob; Esau | Genesis 17:19 |
