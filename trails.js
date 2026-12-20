@@ -7,6 +7,7 @@ window.STORY_TRAILS = [
   "stops": [
    {
     "q": "Which of Noah's three sons is named last?",
+    "name": "Noah's Family",
     "a": "JAPHETH",
     "alt": [],
     "ref": "Genesis 6:10",
@@ -18,6 +19,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "God told Noah to build the ark from what kind of wood?",
+    "name": "The Ark Plans",
     "a": "GOPHER",
     "alt": [
      "gopher wood"
@@ -31,6 +33,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "How many days and nights did the rain fall?",
+    "name": "The Rain Begins",
     "a": "FORTY",
     "alt": [
      "40",
@@ -46,6 +49,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Who shut Noah in the ark?",
+    "name": "The Door Is Shut",
     "a": "LORD",
     "alt": [
      "God",
@@ -61,6 +65,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "On which mountains did the ark come to rest?",
+    "name": "A Resting Place",
     "a": "ARARAT",
     "alt": [
      "Mount Ararat",
@@ -75,6 +80,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Which bird did Noah send out first?",
+    "name": "The Birds Sent Out",
     "a": "RAVEN",
     "alt": [
      "a raven"
@@ -88,6 +94,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "The dove came back with a fresh leaf from which tree?",
+    "name": "The Returning Dove",
     "a": "OLIVE",
     "alt": [
      "olive tree",
@@ -102,6 +109,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What did Noah build after leaving the ark?",
+    "name": "Thanksgiving After the Flood",
     "a": "ALTAR",
     "alt": [
      "an altar"
@@ -115,6 +123,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What did God set in the clouds as the sign of His covenant?",
+    "name": "A Promise in the Sky",
     "a": "RAINBOW",
     "alt": [
      "bow"
@@ -135,6 +144,7 @@ window.STORY_TRAILS = [
   "stops": [
    {
     "q": "Which nephew went with Abram when he left Haran?",
+    "name": "The Call to Leave Haran",
     "a": "LOT",
     "alt": [],
     "ref": "Genesis 12:4",
@@ -146,6 +156,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Where did Abram go because of the famine?",
+    "name": "Famine in the Land",
     "a": "EGYPT",
     "alt": [],
     "ref": "Genesis 12:10",
@@ -157,6 +168,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Who was king of Salem and brought out bread and wine?",
+    "name": "The King of Salem",
     "a": "MELCHIZEDEK",
     "alt": [
      "Melchisedec"
@@ -170,6 +182,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was Abram told to try to count?",
+    "name": "God's Promise of Many Descendants",
     "a": "STARS",
     "alt": [
      "the stars"
@@ -183,6 +196,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was the name of Sarai's Egyptian maidservant?",
+    "name": "A Servant's Story",
     "a": "HAGAR",
     "alt": [],
     "ref": "Genesis 16:1",
@@ -194,6 +208,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What new name did God give Abram?",
+    "name": "A New Name",
     "a": "ABRAHAM",
     "alt": [],
     "ref": "Genesis 17:5",
@@ -205,6 +220,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What name was Abraham told to give Sarah's son?",
+    "name": "The Promised Son",
     "a": "ISAAC",
     "alt": [],
     "ref": "Genesis 17:19",
@@ -216,6 +232,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What animal did Abraham offer in place of his son?",
+    "name": "The Mountain of Moriah",
     "a": "RAM",
     "alt": [
      "a ram",
@@ -237,6 +254,7 @@ window.STORY_TRAILS = [
   "stops": [
    {
     "q": "What did his father make for Joseph, his favorite son?",
+    "name": "A Father's Gift",
     "a": "ROBE",
     "alt": [
      "coat",
@@ -253,6 +271,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "For how many shekels of silver was Joseph sold?",
+    "name": "Sold by His Brothers",
     "a": "TWENTY",
     "alt": [
      "20"
@@ -266,6 +285,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Who bought Joseph in Egypt?",
+    "name": "A New Home in Egypt",
     "a": "POTIPHAR",
     "alt": [],
     "ref": "Genesis 39:1",
@@ -277,6 +297,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Which royal official did Pharaoh restore to his position after Joseph interpreted his dream?",
+    "name": "Prison Dreams",
     "a": "CUPBEARER",
     "alt": [
      "chief cupbearer",
@@ -291,6 +312,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "In Pharaoh's dream, what came up out of the Nile?",
+    "name": "Pharaoh's Dream",
     "a": "COWS",
     "alt": [
      "cow",
@@ -306,6 +328,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Which brother did Joseph have bound before their eyes?",
+    "name": "The Brothers Return",
     "a": "SIMEON",
     "alt": [],
     "ref": "Genesis 42:24",
@@ -317,6 +340,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "In whose sack was Joseph's cup found?",
+    "name": "The Missing Cup",
     "a": "BENJAMIN",
     "alt": [],
     "ref": "Genesis 44:12",
@@ -328,6 +352,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "In which region of Egypt did Israel settle?",
+    "name": "A New Land for Israel",
     "a": "GOSHEN",
     "alt": [
      "land of Goshen",
@@ -349,6 +374,7 @@ window.STORY_TRAILS = [
   "stops": [
    {
     "q": "What did Moses' mother put him in?",
+    "name": "A Baby on the River",
     "a": "BASKET",
     "alt": [
      "papyrus basket",
@@ -363,6 +389,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was on fire but not consumed when Moses saw the angel of the LORD?",
+    "name": "A Fire in the Wilderness",
     "a": "BUSH",
     "alt": [
      "burning bush",
@@ -378,6 +405,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Which brother of Moses was to speak for him?",
+    "name": "A Spokesman for Moses",
     "a": "AARON",
     "alt": [],
     "ref": "Exodus 4:14",
@@ -389,6 +417,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What did the water of the Nile turn into?",
+    "name": "The First Plague",
     "a": "BLOOD",
     "alt": [],
     "ref": "Exodus 7:20",
@@ -400,6 +429,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What animal was each household to take for the Passover?",
+    "name": "The Night of Passover",
     "a": "LAMB",
     "alt": [
      "a lamb",
@@ -417,6 +447,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What did the LORD drive back with a strong east wind?",
+    "name": "The Crossing",
     "a": "SEA",
     "alt": [
      "the sea",
@@ -433,6 +464,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What did the house of Israel call the bread from heaven?",
+    "name": "Bread in the Desert",
     "a": "MANNA",
     "alt": [],
     "ref": "Exodus 16:31",
@@ -444,6 +476,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "On which mountain did the LORD come down to meet Moses?",
+    "name": "The Mountain of God",
     "a": "SINAI",
     "alt": [
      "Mount Sinai",
@@ -465,6 +498,7 @@ window.STORY_TRAILS = [
   "stops": [
    {
     "q": "What did the water become at the wedding in Cana?",
+    "name": "The Wedding at Cana",
     "a": "WINE",
     "alt": [],
     "ref": "John 2:9",
@@ -476,6 +510,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was Jesus sleeping on in the stern of the boat during the storm?",
+    "name": "The Storm on the Lake",
     "a": "CUSHION",
     "alt": [
      "pillow"
@@ -489,6 +524,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "How old was the daughter of the synagogue leader Jairus, whom Jesus raised?",
+    "name": "A Daughter Raised",
     "a": "TWELVE",
     "alt": [
      "12"
@@ -502,6 +538,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What kind of loaves did the boy have?",
+    "name": "Feeding the Crowd",
     "a": "BARLEY",
     "alt": [
      "barley bread",
@@ -517,6 +554,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Who got out of the boat and walked on the water toward Jesus?",
+    "name": "Walking Toward Jesus",
     "a": "PETER",
     "alt": [
      "Simon",
@@ -532,6 +570,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was the nationality of the leper who came back to thank Jesus?",
+    "name": "One Returns to Say Thanks",
     "a": "SAMARITAN",
     "alt": [],
     "ref": "Luke 17:16",
@@ -543,6 +582,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "Who had been dead four days when Jesus told them to take away the stone?",
+    "name": "A Tomb in Bethany",
     "a": "LAZARUS",
     "alt": [],
     "ref": "John 11:39-43",
@@ -554,6 +594,7 @@ window.STORY_TRAILS = [
    },
    {
     "q": "What was the name of the blind beggar Jesus healed as He left Jericho?",
+    "name": "The Road Out of Jericho",
     "a": "BARTIMAEUS",
     "alt": [],
     "ref": "Mark 10:46",

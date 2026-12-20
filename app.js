@@ -3,7 +3,7 @@
 
   var TRAILS = window.STORY_TRAILS || [];
 
-  var VERSION = '1.1';
+  var VERSION = '1.2';
   var VERSION_DATE = 'December 20, 2026';
 
   // mode 'choice': four buttons. mode 'type': typed answer. look = seconds to look the answer up,
@@ -65,16 +65,19 @@
     ['Reveal answer', 'On every level you can tap Reveal answer. That stop gets a \u25CB and the story moves on.'],
     ['Getting around', 'The Home button is on every screen. You can open How to Play again from the bottom of the main menu.']
   ];
+  // Each note belongs to the version that introduced it. A player sees only the notes newer than the version they last saw.
   var WHATS_NEW = [
-    'Seeker now gives you four choices, with the verse shown. A wrong pick fades out.',
-    'Disciple and Scribe now give you look-up time before the typing time, with a Ready button to skip ahead. Disciple: 60 seconds to look up and 25 to type. Scribe: 30 and 15.',
-    'The look-up clock keeps running if you leave the game for a Bible app. The typing clock pauses.',
-    'Disciple hints are now letter count, first letter, then scrambled letters. Scribe has no hints.',
-    'New livelier colors: midnight blue, gold, teal and coral.',
-    'A How to Play screen shows the first time you open the game, and you can open it again from the main menu.',
-    'A Home button is on every screen. The version and date are at the bottom of the main menu.',
-    'Noah\u2019s rain question now also accepts \u201Cforty days\u201D and \u201C40 days\u201D.',
-    'Your saved \u2713 and \u25CB marks are kept. A stop you were in the middle of starts over.'
+    { v: '1.1', t: 'Seeker now gives you four choices, with the verse shown. A wrong pick fades out.' },
+    { v: '1.1', t: 'Disciple and Scribe now give you look-up time before the typing time, with a Ready button to skip ahead. Disciple: 60 seconds to look up and 25 to type. Scribe: 30 and 15.' },
+    { v: '1.1', t: 'The look-up clock keeps running if you leave the game for a Bible app. The typing clock pauses.' },
+    { v: '1.1', t: 'Disciple hints are now letter count, first letter, then scrambled letters. Scribe has no hints.' },
+    { v: '1.1', t: 'New livelier colors: midnight blue, gold, teal and coral.' },
+    { v: '1.1', t: 'A How to Play screen shows the first time you open the game, and you can open it again from the main menu.' },
+    { v: '1.1', t: 'A Home button is on every screen. The version and date are at the bottom of the main menu.' },
+    { v: '1.1', t: 'Noah\u2019s rain question now also accepts \u201Cforty days\u201D and \u201C40 days\u201D.' },
+    { v: '1.1', t: 'Your saved \u2713 and \u25CB marks are kept. A stop you were in the middle of starts over.' },
+    { v: '1.2', t: 'A winding trail map shows where you are on each trail. When you finish a stop, the marker walks to the next dot.' },
+    { v: '1.2', t: 'Every stop now has a name, shown when you arrive.' }
   ];
 
   /* ---------- answer matching ---------- */
@@ -162,9 +165,21 @@
   var cur = null;
   var pendingReload = false;   // a new version is ready; reload once the player is on the menu
   var pendingWhatsNew = false; // show What's New after How to Play / on the way to the menu
+  var whatsNewSince = '';      // the version the player last saw
 
+  var arrivalTimer = null, walkFrame = null; // the between-stops screen
   function stopTimer() {
     if (cur && cur.timerId) { clearInterval(cur.timerId); cur.timerId = null; }
+    if (arrivalTimer) { clearTimeout(arrivalTimer); arrivalTimer = null; }
+    if (walkFrame) { cancelAnimationFrame(walkFrame); walkFrame = null; }
+  }
+  function versionNewer(a, b) { // true when version a is newer than b ('' counts as oldest)
+    var x = String(a).split('.'), y = String(b || '0').split('.'), i, d;
+    for (i = 0; i < Math.max(x.length, y.length); i++) {
+      d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0);
+      if (d) return d > 0;
+    }
+    return false;
   }
   function shuffle(arr) {
     var a = arr.slice(), i, j, t;
@@ -243,7 +258,7 @@
     stopTimer(); cur = null;
     var html = '<div class="topbar">' + homeBtn() + '</div><h2 class="title" style="font-size:1.8rem;margin-bottom:4px">What\u2019s New</h2>' +
       '<p class="picker-intro" style="text-align:center">Version ' + esc(VERSION) + ' \u00B7 ' + esc(VERSION_DATE) + '</p><div class="info-card"><ul class="info-list">';
-    WHATS_NEW.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
+    WHATS_NEW.forEach(function (n) { if (versionNewer(n.v, whatsNewSince)) html += '<li>' + esc(n.t) + '</li>'; });
     html += '</ul></div><button class="primary wide" id="new-done">Got it</button>';
     app.innerHTML = html;
     function done() { setFlag('seen_version', VERSION); pendingWhatsNew = false; showMenu(); }
@@ -286,17 +301,68 @@
     window.scrollTo(0, 0);
   }
 
-  function stripHtml(t, marks, nowIdx) {
-    var h = '<ol class="strip" aria-label="Story so far">';
-    t.stops.forEach(function (stop, i) {
-      var m = marks[i];
-      if (m) {
-        h += '<li class="slot done"><span class="mark-' + m.r + '">' + (m.r === 'c' ? '\u2713' : '\u25CB') + '</span>' + esc(stop.a) + '</li>';
-      } else {
-        h += '<li class="slot' + (i === nowIdx ? ' now' : '') + '">' + (i + 1) + '</li>';
-      }
+  /* ---------- trail map ---------- */
+  // One dot per stop along a winding path. Done dots keep \u2713 or \u25CB; the marker sits at markerIdx.
+  function mapPoints(n) {
+    var pts = [], i;
+    for (i = 0; i < n; i++) pts.push({ x: 24 + i * (272 / Math.max(1, n - 1)), y: Math.round(58 + 30 * Math.sin(i * 1.25 + 0.4)) });
+    return pts;
+  }
+  function mapHtml(t, marks, markerIdx, reachedIdx, nowIdx) {
+    var pts = mapPoints(t.stops.length), h, i;
+    h = '<svg class="trailmap" id="trailmap" viewBox="0 0 320 120" role="img" aria-label="Trail map, stop ' + (Math.min(markerIdx, t.stops.length - 1) + 1) + ' of ' + t.stops.length + '">';
+    for (i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], mx = (a.x + b.x) / 2;
+      h += '<path id="seg-' + i + '" class="seg' + (i <= reachedIdx ? ' reached' : '') + '" d="M' + a.x + ' ' + a.y + ' C' + mx + ' ' + a.y + ' ' + mx + ' ' + b.y + ' ' + b.x + ' ' + b.y + '"/>';
+    }
+    t.stops.forEach(function (stop, k) {
+      var m = marks[k], cls = m ? (m.r === 'c' ? 'dot done-c' : 'dot done-o') : (k === nowIdx ? 'dot now' : 'dot');
+      var label = m ? (m.r === 'c' ? '\u2713' : '\u25CB') : String(k + 1);
+      h += '<g class="' + cls + '"><circle cx="' + pts[k].x + '" cy="' + pts[k].y + '" r="13"/>' +
+        '<text x="' + pts[k].x + '" y="' + (pts[k].y + 4.5) + '" text-anchor="middle">' + label + '</text></g>';
     });
-    return h + '</ol>';
+    var mp = pts[Math.max(0, Math.min(markerIdx, pts.length - 1))];
+    h += '<g id="marker" class="marker" transform="translate(' + mp.x + ' ' + mp.y + ')"><circle cx="0" cy="-27" r="7"/><path d="M-4.5 -22 L0 -14 L4.5 -22 Z"/></g></svg>';
+    return h;
+  }
+  function pointOnSeg(i, frac) {
+    var seg = document.getElementById('seg-' + i), p = seg.getPointAtLength(seg.getTotalLength() * frac);
+    return p;
+  }
+
+  /* ---------- between stops: the marker walks to the next dot, then the stop name ---------- */
+  function showArrival(id) {
+    stopTimer(); cur = null;
+    var t = trailById(id), s = loadState()[id];
+    var idx = s.marks.length;
+    if (idx >= t.stops.length) { showFinish(id); return; }
+    if (idx === 0) { startStop(id); return; }
+    var stop = t.stops[idx];
+    app.innerHTML = '<div class="topbar">' + homeBtn() + '<span class="levelname">' + LEVELS[s.level].name + '</span></div>' +
+      '<div class="arrival">' + mapHtml(t, s.marks, idx - 1, idx - 1, idx) +
+      '<p class="stopno">Stop ' + (idx + 1) + ' of ' + t.stops.length + '</p>' +
+      '<h2 class="stopname-big" id="arrname">' + esc(stop.name || '') + '</h2>' +
+      '<button class="primary wide" id="arrgo">Continue</button></div>';
+    wireHome();
+    $('#arrgo').addEventListener('click', function () { startStop(id); });
+    window.scrollTo(0, 0);
+
+    var marker = $('#marker'), name = $('#arrname'), pts = mapPoints(t.stops.length);
+    function arrived() {
+      var seg = document.getElementById('seg-' + idx); if (seg) seg.classList.add('reached');
+      marker.setAttribute('transform', 'translate(' + pts[idx].x + ' ' + pts[idx].y + ')');
+      name.classList.add('show');
+      arrivalTimer = setTimeout(function () { startStop(id); }, reducedMotion() ? 1500 : 1800);
+    }
+    if (reducedMotion()) { arrived(); return; }
+    var t0 = null, dur = 1100;
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var f = Math.min(1, (now - t0) / dur), p = pointOnSeg(idx, f);
+      marker.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
+      if (f < 1) walkFrame = requestAnimationFrame(step); else { walkFrame = null; arrived(); }
+    }
+    walkFrame = requestAnimationFrame(step);
   }
 
   function startStop(id) {
@@ -315,8 +381,9 @@
     };
 
     var html = '<div class="topbar">' + homeBtn() + '<span class="levelname">' + L.name + '</span></div>' +
-      stripHtml(t, s.marks, idx) +
+      mapHtml(t, s.marks, idx, idx, idx) +
       '<p class="stopno">Stop ' + (idx + 1) + ' of ' + t.stops.length + '</p>' +
+      (stop.name ? '<h3 class="stopname" id="stopname">' + esc(stop.name) + '</h3>' : '') +
       '<h2 class="question" id="question">' + esc(stop.q) + '</h2>' +
       (L.showRef ? '<p class="ref">' + esc(stop.ref) + '</p>' : '');
     if (choice) {
@@ -543,7 +610,7 @@
     fb.innerHTML = '<div class="fb-head">' + esc(head) + '</div>' + body +
       '<div class="fb-ref">' + esc(stop.ref) + '</div>' +
       '<button class="primary fb-next" id="next">' + (last ? 'Finish trail' : 'Next stop') + '</button>';
-    $('#next').addEventListener('click', function () { if (last) showFinish(t.id); else startStop(t.id); });
+    $('#next').addEventListener('click', function () { if (last) showFinish(t.id); else showArrival(t.id); });
     $('#next').focus();
 
     var input = $('#answer'); if (input) input.disabled = true;
@@ -553,8 +620,8 @@
     var rd = $('#ready'); if (rd) rd.disabled = true;
     app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
     var meta = $('#meta'); if (meta) meta.textContent = '';
-    var strip = $('.strip');
-    if (strip) strip.outerHTML = stripHtml(t, st[t.id].marks, -1);
+    var map = $('#trailmap');
+    if (map) map.outerHTML = mapHtml(t, st[t.id].marks, cur.idx, cur.idx, -1);
   }
 
   /* ---------- finish ---------- */
@@ -614,7 +681,7 @@
     var hadProgress = Object.keys(loadState()).length > 0;
     var seen = getFlag('seen_version');
     if (seen !== VERSION) {
-      if (hadProgress || seen) pendingWhatsNew = true;   // someone who played before sees the note once
+      if (hadProgress || seen) { pendingWhatsNew = true; whatsNewSince = seen; }   // someone who played before sees the note once
       else setFlag('seen_version', VERSION);             // brand-new player: nothing "new" to report
     }
     if (!getFlag('howto_ok')) showHowTo(true);

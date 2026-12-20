@@ -134,30 +134,29 @@ button.link:hover:not(:disabled) { color: var(--gold); }
 .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .levelname { color: var(--gold); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; }
 
-/* Story strip */
-.strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 18px; padding: 0; list-style: none; }
-.slot {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: var(--ink-soft);
-  color: var(--parchment-dim);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-}
-.slot.now { border-color: var(--gold); color: var(--gold); }
-.slot.done { color: var(--parchment); border-color: var(--line-strong); }
-.slot .mark-c { color: var(--good); }
-.slot .mark-o { color: var(--gold); }
+/* Trail map */
+.trailmap { display: block; width: 100%; height: auto; margin: 4px 0 12px; overflow: visible; }
+.trailmap .seg { fill: none; stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 3 6; stroke-linecap: round; }
+.trailmap .seg.reached { stroke: var(--teal); stroke-dasharray: none; }
+.trailmap .dot circle { fill: var(--ink-soft); stroke: var(--line-strong); stroke-width: 2; }
+.trailmap .dot text { fill: var(--parchment-dim); font-size: 12px; font-family: var(--sans); }
+.trailmap .dot.now circle { stroke: var(--gold); }
+.trailmap .dot.now text { fill: var(--gold); }
+.trailmap .dot.done-c circle { fill: var(--teal); stroke: var(--teal); }
+.trailmap .dot.done-c text { fill: #04221d; font-weight: 700; }
+.trailmap .dot.done-o circle { fill: var(--ink-soft); stroke: var(--gold); }
+.trailmap .dot.done-o text { fill: var(--gold); font-weight: 700; }
+.trailmap .marker circle { fill: var(--ember); stroke: var(--parchment); stroke-width: 2; }
+.trailmap .marker path { fill: var(--ember); }
 
 /* Stop */
 .stopno { color: var(--parchment-dim); font-size: 0.85rem; margin: 0 0 6px; }
+.stopname { font-size: 1.05rem; color: var(--teal); letter-spacing: 0.04em; margin: 0 0 6px; }
+
+/* Between stops */
+.arrival { text-align: center; }
+.stopname-big { font-size: 1.7rem; color: var(--gold); margin: 4px 0 18px; opacity: 0; transition: opacity 0.5s; }
+.stopname-big.show { opacity: 1; }
 .question { font-size: 1.45rem; line-height: 1.3; margin-bottom: 8px; }
 .ref { color: var(--gold); font-size: 0.95rem; margin: 0 0 10px; }
 
@@ -310,4 +309,5 @@ button.wide { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .shake { animation: none; }
   .choice { transition: none; }
+  .stopname-big { transition: none; }
 }
