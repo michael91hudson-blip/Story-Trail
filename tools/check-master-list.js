@@ -13,10 +13,9 @@ md.forEach(function (line) {
   if (m) { cur = m[1]; listed[cur] = []; return; }
   m = /^\| (\d+) \|(.*)\|\s*$/.exec(line);
   if (m && cur) {
-    var c = m[2].split(' | ').map(function (x) { return x.trim(); });
-    // columns after the number: Question | BSB answer | Also accepted | Wrong choices | Reference
+    // columns after the number: Stop name | Question | BSB answer | Also accepted | Wrong choices | Reference
     var parts = line.replace(/^\|\s*\d+\s*\|\s*/, '').replace(/\s*\|\s*$/, '').split(' | ');
-    listed[cur].push({ n: +m[1], q: parts[0], a: parts[1], alt: parts[2] ? parts[2].split('; ') : [], wrong: parts[3] ? parts[3].split('; ') : [], ref: parts[4] });
+    listed[cur].push({ n: +m[1], name: parts[0], q: parts[1], a: parts[2], alt: parts[3] ? parts[3].split('; ') : [], wrong: parts[4] ? parts[4].split('; ') : [], ref: parts[5] });
   }
 });
 
@@ -28,9 +27,10 @@ trails.forEach(function (t) {
   t.stops.forEach(function (s, i) {
     var r = rows[i], where = t.id + ' stop ' + (i + 1);
     if (!r) return;
-    ['q', 'a', 'ref'].forEach(function (k) { if (r[k] !== s[k]) problems.push(where + ' ' + k + ': master "' + r[k] + '" vs trails.js "' + s[k] + '"'); });
+    ['name', 'q', 'a', 'ref'].forEach(function (k) { if (r[k] !== s[k]) problems.push(where + ' ' + k + ': master "' + r[k] + '" vs trails.js "' + s[k] + '"'); });
     if (!same(r.alt, s.alt)) problems.push(where + ' alt: master ' + JSON.stringify(r.alt) + ' vs trails.js ' + JSON.stringify(s.alt));
     if (!same(r.wrong, s.wrong)) problems.push(where + ' wrong: master ' + JSON.stringify(r.wrong) + ' vs trails.js ' + JSON.stringify(s.wrong));
+    if (!s.name) problems.push(where + ' has no stop name');
     if (!s.wrong || s.wrong.length !== 3) problems.push(where + ' needs exactly 3 wrong choices');
     var seen = {}; seen[s.a.toLowerCase()] = 1;
     (s.wrong || []).forEach(function (w) {
