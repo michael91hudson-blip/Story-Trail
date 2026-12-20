@@ -9,7 +9,12 @@ window.STORY_TRAILS = [
     "q": "Which of Noah's three sons is named last?",
     "a": "JAPHETH",
     "alt": [],
-    "ref": "Genesis 6:10"
+    "ref": "Genesis 6:10",
+    "wrong": [
+     "Shem",
+     "Ham",
+     "Seth"
+    ]
    },
    {
     "q": "God told Noah to build the ark from what kind of wood?",
@@ -17,15 +22,27 @@ window.STORY_TRAILS = [
     "alt": [
      "gopher wood"
     ],
-    "ref": "Genesis 6:14"
+    "ref": "Genesis 6:14",
+    "wrong": [
+     "Cedar",
+     "Cypress",
+     "Acacia"
+    ]
    },
    {
     "q": "How many days and nights did the rain fall?",
     "a": "FORTY",
     "alt": [
-     "40"
+     "40",
+     "forty days",
+     "40 days"
     ],
-    "ref": "Genesis 7:12"
+    "ref": "Genesis 7:12",
+    "wrong": [
+     "Seven",
+     "Twenty",
+     "Fifty"
+    ]
    },
    {
     "q": "Who shut Noah in the ark?",
@@ -35,7 +52,12 @@ window.STORY_TRAILS = [
      "Yahweh",
      "Jehovah"
     ],
-    "ref": "Genesis 7:16"
+    "ref": "Genesis 7:16",
+    "wrong": [
+     "Noah",
+     "Shem",
+     "Angel"
+    ]
    },
    {
     "q": "On which mountains did the ark come to rest?",
@@ -44,7 +66,12 @@ window.STORY_TRAILS = [
      "Mount Ararat",
      "mountains of Ararat"
     ],
-    "ref": "Genesis 8:4"
+    "ref": "Genesis 8:4",
+    "wrong": [
+     "Sinai",
+     "Zion",
+     "Carmel"
+    ]
    },
    {
     "q": "Which bird did Noah send out first?",
@@ -52,7 +79,12 @@ window.STORY_TRAILS = [
     "alt": [
      "a raven"
     ],
-    "ref": "Genesis 8:7"
+    "ref": "Genesis 8:7",
+    "wrong": [
+     "Eagle",
+     "Sparrow",
+     "Quail"
+    ]
    },
    {
     "q": "The dove came back with a fresh leaf from which tree?",
@@ -61,7 +93,12 @@ window.STORY_TRAILS = [
      "olive tree",
      "olive leaf"
     ],
-    "ref": "Genesis 8:11"
+    "ref": "Genesis 8:11",
+    "wrong": [
+     "Fig",
+     "Palm",
+     "Pomegranate"
+    ]
    },
    {
     "q": "What did Noah build after leaving the ark?",
@@ -69,7 +106,12 @@ window.STORY_TRAILS = [
     "alt": [
      "an altar"
     ],
-    "ref": "Genesis 8:20"
+    "ref": "Genesis 8:20",
+    "wrong": [
+     "Tent",
+     "Vineyard",
+     "Tower"
+    ]
    },
    {
     "q": "What did God set in the clouds as the sign of His covenant?",
@@ -77,7 +119,12 @@ window.STORY_TRAILS = [
     "alt": [
      "bow"
     ],
-    "ref": "Genesis 9:13"
+    "ref": "Genesis 9:13",
+    "wrong": [
+     "Star",
+     "Lightning",
+     "Dove"
+    ]
    }
   ]
  },
@@ -90,13 +137,23 @@ window.STORY_TRAILS = [
     "q": "Which nephew went with Abram when he left Haran?",
     "a": "LOT",
     "alt": [],
-    "ref": "Genesis 12:4"
+    "ref": "Genesis 12:4",
+    "wrong": [
+     "Ishmael",
+     "Laban",
+     "Esau"
+    ]
    },
    {
     "q": "Where did Abram go because of the famine?",
     "a": "EGYPT",
     "alt": [],
-    "ref": "Genesis 12:10"
+    "ref": "Genesis 12:10",
+    "wrong": [
+     "Gerar",
+     "Haran",
+     "Ur"
+    ]
    },
    {
     "q": "Who was king of Salem and brought out bread and wine?",
@@ -104,7 +161,12 @@ window.STORY_TRAILS = [
     "alt": [
      "Melchisedec"
     ],
-    "ref": "Genesis 14:18"
+    "ref": "Genesis 14:18",
+    "wrong": [
+     "Abimelech",
+     "Pharaoh",
+     "Bera"
+    ]
    },
    {
     "q": "What was Abram told to try to count?",
@@ -112,25 +174,45 @@ window.STORY_TRAILS = [
     "alt": [
      "the stars"
     ],
-    "ref": "Genesis 15:5"
+    "ref": "Genesis 15:5",
+    "wrong": [
+     "Sand",
+     "Sheep",
+     "Clouds"
+    ]
    },
    {
     "q": "What was the name of Sarai's Egyptian maidservant?",
     "a": "HAGAR",
     "alt": [],
-    "ref": "Genesis 16:1"
+    "ref": "Genesis 16:1",
+    "wrong": [
+     "Keturah",
+     "Zilpah",
+     "Bilhah"
+    ]
    },
    {
     "q": "What new name did God give Abram?",
     "a": "ABRAHAM",
     "alt": [],
-    "ref": "Genesis 17:5"
+    "ref": "Genesis 17:5",
+    "wrong": [
+     "Israel",
+     "Isaac",
+     "Sarah"
+    ]
    },
    {
     "q": "What name was Abraham told to give Sarah's son?",
     "a": "ISAAC",
     "alt": [],
-    "ref": "Genesis 17:19"
+    "ref": "Genesis 17:19",
+    "wrong": [
+     "Ishmael",
+     "Jacob",
+     "Esau"
+    ]
    },
    {
     "q": "What animal did Abraham offer in place of his son?",
@@ -139,7 +221,12 @@ window.STORY_TRAILS = [
      "a ram",
      "sheep"
     ],
-    "ref": "Genesis 22:13"
+    "ref": "Genesis 22:13",
+    "wrong": [
+     "Goat",
+     "Calf",
+     "Dove"
+    ]
    }
   ]
  },
@@ -157,7 +244,12 @@ window.STORY_TRAILS = [
      "robe of many colors",
      "coat of many colors"
     ],
-    "ref": "Genesis 37:3"
+    "ref": "Genesis 37:3",
+    "wrong": [
+     "Ring",
+     "Staff",
+     "Sandals"
+    ]
    },
    {
     "q": "For how many shekels of silver was Joseph sold?",
@@ -165,13 +257,23 @@ window.STORY_TRAILS = [
     "alt": [
      "20"
     ],
-    "ref": "Genesis 37:28"
+    "ref": "Genesis 37:28",
+    "wrong": [
+     "Ten",
+     "Thirty",
+     "Fifty"
+    ]
    },
    {
     "q": "Who bought Joseph in Egypt?",
     "a": "POTIPHAR",
     "alt": [],
-    "ref": "Genesis 39:1"
+    "ref": "Genesis 39:1",
+    "wrong": [
+     "Pharaoh",
+     "Laban",
+     "Abimelech"
+    ]
    },
    {
     "q": "Which royal official did Pharaoh restore to his position after Joseph interpreted his dream?",
@@ -180,7 +282,12 @@ window.STORY_TRAILS = [
      "chief cupbearer",
      "butler"
     ],
-    "ref": "Genesis 40:21"
+    "ref": "Genesis 40:21",
+    "wrong": [
+     "Baker",
+     "Shepherd",
+     "Scribe"
+    ]
    },
    {
     "q": "In Pharaoh's dream, what came up out of the Nile?",
@@ -190,19 +297,34 @@ window.STORY_TRAILS = [
      "cattle",
      "kine"
     ],
-    "ref": "Genesis 41:2"
+    "ref": "Genesis 41:2",
+    "wrong": [
+     "Frogs",
+     "Fish",
+     "Serpents"
+    ]
    },
    {
     "q": "Which brother did Joseph have bound before their eyes?",
     "a": "SIMEON",
     "alt": [],
-    "ref": "Genesis 42:24"
+    "ref": "Genesis 42:24",
+    "wrong": [
+     "Reuben",
+     "Judah",
+     "Levi"
+    ]
    },
    {
     "q": "In whose sack was Joseph's cup found?",
     "a": "BENJAMIN",
     "alt": [],
-    "ref": "Genesis 44:12"
+    "ref": "Genesis 44:12",
+    "wrong": [
+     "Reuben",
+     "Judah",
+     "Simeon"
+    ]
    },
    {
     "q": "In which region of Egypt did Israel settle?",
@@ -211,7 +333,12 @@ window.STORY_TRAILS = [
      "land of Goshen",
      "region of Goshen"
     ],
-    "ref": "Genesis 47:27"
+    "ref": "Genesis 47:27",
+    "wrong": [
+     "Canaan",
+     "Hebron",
+     "Shechem"
+    ]
    }
   ]
  },
@@ -227,7 +354,12 @@ window.STORY_TRAILS = [
      "papyrus basket",
      "ark"
     ],
-    "ref": "Exodus 2:3"
+    "ref": "Exodus 2:3",
+    "wrong": [
+     "Jar",
+     "Cloak",
+     "Manger"
+    ]
    },
    {
     "q": "What was on fire but not consumed when Moses saw the angel of the LORD?",
@@ -237,19 +369,34 @@ window.STORY_TRAILS = [
      "small tree",
      "shrub"
     ],
-    "ref": "Exodus 3:2"
+    "ref": "Exodus 3:2",
+    "wrong": [
+     "Rock",
+     "Altar",
+     "Pillar"
+    ]
    },
    {
     "q": "Which brother of Moses was to speak for him?",
     "a": "AARON",
     "alt": [],
-    "ref": "Exodus 4:14"
+    "ref": "Exodus 4:14",
+    "wrong": [
+     "Miriam",
+     "Joshua",
+     "Hur"
+    ]
    },
    {
     "q": "What did the water of the Nile turn into?",
     "a": "BLOOD",
     "alt": [],
-    "ref": "Exodus 7:20"
+    "ref": "Exodus 7:20",
+    "wrong": [
+     "Wine",
+     "Frogs",
+     "Dust"
+    ]
    },
    {
     "q": "What animal was each household to take for the Passover?",
@@ -261,7 +408,12 @@ window.STORY_TRAILS = [
      "young goat",
      "kid"
     ],
-    "ref": "Exodus 12:3"
+    "ref": "Exodus 12:3",
+    "wrong": [
+     "Calf",
+     "Bull",
+     "Dove"
+    ]
    },
    {
     "q": "What did the LORD drive back with a strong east wind?",
@@ -272,13 +424,23 @@ window.STORY_TRAILS = [
      "water",
      "waters"
     ],
-    "ref": "Exodus 14:21"
+    "ref": "Exodus 14:21",
+    "wrong": [
+     "Jordan",
+     "Nile",
+     "Cloud"
+    ]
    },
    {
     "q": "What did the house of Israel call the bread from heaven?",
     "a": "MANNA",
     "alt": [],
-    "ref": "Exodus 16:31"
+    "ref": "Exodus 16:31",
+    "wrong": [
+     "Quail",
+     "Leaven",
+     "Figs"
+    ]
    },
    {
     "q": "On which mountain did the LORD come down to meet Moses?",
@@ -287,7 +449,12 @@ window.STORY_TRAILS = [
      "Mount Sinai",
      "Horeb"
     ],
-    "ref": "Exodus 19:20"
+    "ref": "Exodus 19:20",
+    "wrong": [
+     "Nebo",
+     "Carmel",
+     "Ararat"
+    ]
    }
   ]
  },
@@ -300,7 +467,12 @@ window.STORY_TRAILS = [
     "q": "What did the water become at the wedding in Cana?",
     "a": "WINE",
     "alt": [],
-    "ref": "John 2:9"
+    "ref": "John 2:9",
+    "wrong": [
+     "Oil",
+     "Blood",
+     "Vinegar"
+    ]
    },
    {
     "q": "What was Jesus sleeping on in the stern of the boat during the storm?",
@@ -308,7 +480,12 @@ window.STORY_TRAILS = [
     "alt": [
      "pillow"
     ],
-    "ref": "Mark 4:38"
+    "ref": "Mark 4:38",
+    "wrong": [
+     "Net",
+     "Sail",
+     "Mat"
+    ]
    },
    {
     "q": "How old was the daughter of the synagogue leader Jairus, whom Jesus raised?",
@@ -316,7 +493,12 @@ window.STORY_TRAILS = [
     "alt": [
      "12"
     ],
-    "ref": "Mark 5:42"
+    "ref": "Mark 5:42",
+    "wrong": [
+     "Seven",
+     "Eighteen",
+     "Thirty"
+    ]
    },
    {
     "q": "What kind of loaves did the boy have?",
@@ -326,7 +508,12 @@ window.STORY_TRAILS = [
      "barley loaves",
      "loaves of barley"
     ],
-    "ref": "John 6:9"
+    "ref": "John 6:9",
+    "wrong": [
+     "Wheat",
+     "Rye",
+     "Spelt"
+    ]
    },
    {
     "q": "Who got out of the boat and walked on the water toward Jesus?",
@@ -336,25 +523,45 @@ window.STORY_TRAILS = [
      "Simon Peter",
      "Cephas"
     ],
-    "ref": "Matthew 14:29"
+    "ref": "Matthew 14:29",
+    "wrong": [
+     "John",
+     "Andrew",
+     "James"
+    ]
    },
    {
     "q": "What was the nationality of the leper who came back to thank Jesus?",
     "a": "SAMARITAN",
     "alt": [],
-    "ref": "Luke 17:16"
+    "ref": "Luke 17:16",
+    "wrong": [
+     "Roman",
+     "Canaanite",
+     "Galilean"
+    ]
    },
    {
     "q": "Who had been dead four days when Jesus told them to take away the stone?",
     "a": "LAZARUS",
     "alt": [],
-    "ref": "John 11:39-43"
+    "ref": "John 11:39-43",
+    "wrong": [
+     "Jairus",
+     "Nicodemus",
+     "Stephen"
+    ]
    },
    {
     "q": "What was the name of the blind beggar Jesus healed as He left Jericho?",
     "a": "BARTIMAEUS",
     "alt": [],
-    "ref": "Mark 10:46"
+    "ref": "Mark 10:46",
+    "wrong": [
+     "Zacchaeus",
+     "Lazarus",
+     "Nicodemus"
+    ]
    }
   ]
  }

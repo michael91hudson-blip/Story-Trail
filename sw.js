@@ -1,11 +1,14 @@
-// Story Trail offline support. Caches the game files after the first visit.
-var CACHE = 'story-trail-v1';
+// Story Trail offline support. Network first, so a new version is picked up as soon as the player is online;
+// the cache is the fallback when offline. To release an update: change VERSION here, VERSION in app.js,
+// and the ?v= numbers in index.html so all three agree.
+var VERSION = 'story-trail-1.1';
+var CACHE = VERSION;
 var ASSETS = [
   './',
   'index.html',
-  'style.css',
-  'app.js',
-  'trails.js',
+  'style.css?v=1.1',
+  'app.js?v=1.1',
+  'trails.js?v=1.1',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'
@@ -20,21 +23,23 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    })
+    }).then(function () { return self.clients.claim(); })
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      if (hit) return hit;
-      return fetch(e.request).then(function (res) {
+    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
+      if (res && res.ok) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-        return res;
-      });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(e.request)
+        .then(function (hit) { return hit || caches.match(e.request, { ignoreSearch: true }); })
+        .then(function (hit) { return hit || caches.match('index.html'); });
     })
   );
 });
