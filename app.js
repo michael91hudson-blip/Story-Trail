@@ -3,21 +3,26 @@
 
   var TRAILS = window.STORY_TRAILS || [];
 
+  var VERSION = '1.1';
+  var VERSION_DATE = 'December 20, 2026';
+
+  // mode 'choice': four buttons. mode 'type': typed answer. look = seconds to look the answer up,
+  // type = seconds to type it. hints = how many of the three hints are allowed.
   var LEVELS = {
     seeker: {
-      id: 'seeker', name: 'Seeker', verse: 'Matthew 7:7',
-      hints: Infinity, time: 0, tries: Infinity, showRef: true,
-      blurb: 'Unlimited hints, no timer, unlimited tries. The verse is shown with each question.'
+      id: 'seeker', name: 'Seeker', verse: 'Matthew 7:7', mode: 'choice',
+      hints: 0, look: 0, type: 0, tries: Infinity, showRef: true,
+      blurb: 'Pick from four choices. The verse is shown with each question. No timer, unlimited tries.'
     },
     disciple: {
-      id: 'disciple', name: 'Disciple', verse: 'a learner',
-      hints: 3, time: 30, tries: 3, showRef: false,
-      blurb: '3 hints per question, a 30-second timer, 3 tries. The verse is shown after you answer.'
+      id: 'disciple', name: 'Disciple', verse: 'a learner', mode: 'type',
+      hints: 3, look: 60, type: 25, tries: 3, showRef: false,
+      blurb: 'Type your answer. 60 seconds to look it up, then 25 to type. 3 hints, 3 tries. The verse is shown after you answer.'
     },
     scribe: {
-      id: 'scribe', name: 'Scribe', verse: 'one who knew the Scriptures',
-      hints: 0, time: 15, tries: 1, showRef: false,
-      blurb: 'No hints, a 15-second timer, 1 try. The verse is shown after you answer.'
+      id: 'scribe', name: 'Scribe', verse: 'one who knew the Scriptures', mode: 'type',
+      hints: 0, look: 30, type: 15, tries: 1, showRef: false,
+      blurb: 'Type your answer. 30 seconds to look it up, then 15 to type. No hints, 1 try. The verse is shown after you answer.'
     }
   };
   var LEVEL_ORDER = ['seeker', 'disciple', 'scribe'];
@@ -37,6 +42,40 @@
     memState = st;
     try { window.localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
   }
+
+  // Small one-time flags (How to Play seen, last version seen), kept apart from game progress.
+  var memFlags = {};
+  function getFlag(name) {
+    try { var v = window.localStorage.getItem('storytrail_' + name); if (v !== null) return v; } catch (e) { /* ignore */ }
+    return memFlags[name] || '';
+  }
+  function setFlag(name, val) {
+    memFlags[name] = val;
+    try { window.localStorage.setItem('storytrail_' + name, val); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- text shown on the How to Play and What's New screens ---------- */
+  var HOWTO = [
+    ['What this is', 'Each trail walks through a Bible story one question at a time. Answers use the Berean Standard Bible (BSB). A \u2713 means you got a stop, and a \u25CB means it is still open.'],
+    ['Seeker', 'Four choices, with the verse shown. Pick one. A wrong pick fades out and you can pick again. No timer, no hints, unlimited tries.'],
+    ['Disciple', 'Type your answer. The verse stays hidden until you answer. You get 3 tries and 3 hints (letter count, first letter, then scrambled letters). First you get 60 seconds to look the answer up in your Bible or a Bible app, then 25 seconds to type it.'],
+    ['Scribe', 'Type your answer with no hints and 1 try. You get 30 seconds to look it up, then 15 seconds to type it.'],
+    ['The two clocks', 'The look-up clock keeps running if you leave the game to open a Bible app, so check how much time is left when you come back. The typing clock pauses while you are away.'],
+    ['Ready button', 'Tap Ready when you have found the answer. It skips the rest of the look-up time and starts the typing clock.'],
+    ['Reveal answer', 'On every level you can tap Reveal answer. That stop gets a \u25CB and the story moves on.'],
+    ['Getting around', 'The Home button is on every screen. You can open How to Play again from the bottom of the main menu.']
+  ];
+  var WHATS_NEW = [
+    'Seeker now gives you four choices, with the verse shown. A wrong pick fades out.',
+    'Disciple and Scribe now give you look-up time before the typing time, with a Ready button to skip ahead. Disciple: 60 seconds to look up and 25 to type. Scribe: 30 and 15.',
+    'The look-up clock keeps running if you leave the game for a Bible app. The typing clock pauses.',
+    'Disciple hints are now letter count, first letter, then scrambled letters. Scribe has no hints.',
+    'New livelier colors: midnight blue, gold, teal and coral.',
+    'A How to Play screen shows the first time you open the game, and you can open it again from the main menu.',
+    'A Home button is on every screen. The version and date are at the bottom of the main menu.',
+    'Noah\u2019s rain question now also accepts \u201Cforty days\u201D and \u201C40 days\u201D.',
+    'Your saved \u2713 and \u25CB marks are kept. A stop you were in the middle of starts over.'
+  ];
 
   /* ---------- answer matching ---------- */
   var ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
@@ -119,14 +158,25 @@
   var modal = document.getElementById('modal');
 
   /* ---------- game state for the current question ---------- */
-  var cur = null; // { trail, level, idx, tries, hints, timeLeft, last, timerId, done }
+  // cur = { trail, level, idx, stop, phase: 'choice' | 'look' | 'type', tries, hints, lookEnd, timeLeft, last, timerId, done }
+  var cur = null;
+  var pendingReload = false;   // a new version is ready; reload once the player is on the menu
+  var pendingWhatsNew = false; // show What's New after How to Play / on the way to the menu
 
   function stopTimer() {
     if (cur && cur.timerId) { clearInterval(cur.timerId); cur.timerId = null; }
   }
+  function shuffle(arr) {
+    var a = arr.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function homeBtn() { return '<button class="link home" id="home-btn">\u2302 Home</button>'; }
+  function wireHome() { var h = $('#home-btn'); if (h) h.addEventListener('click', showMenu); }
 
   /* ---------- screens ---------- */
   function showMenu() {
+    if (pendingReload) { location.reload(); return; }
     stopTimer(); cur = null;
     var st = loadState();
     var html = '<div class="eyebrow">Altar2Jesus Presents</div><h1 class="title">Story Trail</h1>';
@@ -150,7 +200,9 @@
         (started ? '<div class="restart-row"><button class="link" data-restart="' + esc(t.id) + '">Restart trail</button></div>' : '') +
         '</div>';
     });
-    html += '<div class="credit">Scripture: Berean Standard Bible, public domain.</div>';
+    html += '<div class="menu-links"><button class="link" id="howto-link">How to Play</button></div>' +
+      '<div class="credit">Scripture: Berean Standard Bible, public domain.</div>' +
+      '<div class="version" id="version">Version ' + esc(VERSION) + ' \u00B7 ' + esc(VERSION_DATE) + '</div>';
     app.innerHTML = html;
 
     app.querySelectorAll('[data-trail]').forEach(function (b) {
@@ -162,6 +214,41 @@
         confirmRestart(id, showMenu);
       });
     });
+    $('#howto-link').addEventListener('click', function () { showHowTo(false); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- How to Play and What's New ---------- */
+  function showHowTo(first) {
+    stopTimer(); cur = null;
+    var html = '<div class="topbar">' + homeBtn() + '</div><h2 class="title" style="font-size:1.8rem;margin-bottom:14px">How to Play</h2><div class="info-card">';
+    HOWTO.forEach(function (row) {
+      html += '<h3 class="info-h">' + esc(row[0]) + '</h3><p class="info-p">' + esc(row[1]) + '</p>';
+    });
+    html += '</div><button class="primary wide" id="howto-done">' + (first ? 'I\u2019ve read this' : 'Back') + '</button>';
+    app.innerHTML = html;
+    function done() {
+      if (first) {
+        setFlag('howto_ok', '1');
+        if (pendingWhatsNew) { showWhatsNew(); return; }
+      }
+      showMenu();
+    }
+    $('#howto-done').addEventListener('click', done);
+    $('#home-btn').addEventListener('click', done);
+    window.scrollTo(0, 0);
+  }
+
+  function showWhatsNew() {
+    stopTimer(); cur = null;
+    var html = '<div class="topbar">' + homeBtn() + '</div><h2 class="title" style="font-size:1.8rem;margin-bottom:4px">What\u2019s New</h2>' +
+      '<p class="picker-intro" style="text-align:center">Version ' + esc(VERSION) + ' \u00B7 ' + esc(VERSION_DATE) + '</p><div class="info-card"><ul class="info-list">';
+    WHATS_NEW.forEach(function (line) { html += '<li>' + esc(line) + '</li>'; });
+    html += '</ul></div><button class="primary wide" id="new-done">Got it</button>';
+    app.innerHTML = html;
+    function done() { setFlag('seen_version', VERSION); pendingWhatsNew = false; showMenu(); }
+    $('#new-done').addEventListener('click', done);
+    $('#home-btn').addEventListener('click', done);
     window.scrollTo(0, 0);
   }
 
@@ -176,7 +263,7 @@
   function showPicker(id) {
     stopTimer(); cur = null;
     var t = trailById(id);
-    var html = '<div class="topbar"><button class="link" id="back">\u2039 Trails</button></div>' +
+    var html = '<div class="topbar">' + homeBtn() + '</div>' +
       '<h2 class="title" style="font-size:1.7rem;margin-bottom:6px">' + esc(t.name) + '</h2>' +
       '<p class="picker-intro" style="text-align:center">' + esc(t.range) + ' \u00B7 ' + t.stops.length + ' stops. Choose your level.</p>';
     LEVEL_ORDER.forEach(function (lid) {
@@ -187,7 +274,7 @@
         '<span class="level-blurb">' + esc(L.blurb) + '</span></button>';
     });
     app.innerHTML = html;
-    $('#back').addEventListener('click', showMenu);
+    wireHome();
     app.querySelectorAll('[data-level]').forEach(function (b) {
       b.addEventListener('click', function () {
         var st = loadState();
@@ -214,87 +301,125 @@
 
   function startStop(id) {
     stopTimer();
-    var t = trailById(id), s = loadState()[id], L = LEVELS[s.level];
+    var t = trailById(id), s = loadState()[id], L = LEVELS[s.level] || LEVELS.seeker;
     var idx = s.marks.length;
     if (idx >= t.stops.length) { showFinish(id); return; }
     var stop = t.stops[idx];
+    var choice = L.mode === 'choice';
 
     cur = {
       trail: t, level: L, idx: idx, stop: stop,
-      tries: L.tries, hints: 0, timeLeft: L.time * 1000, last: 0, timerId: null, done: false
+      phase: choice ? 'choice' : (L.look ? 'look' : 'type'),
+      tries: L.tries, hints: 0, scr: '', lookEnd: 0, timeLeft: 0, last: 0, timerId: null, done: false,
+      options: choice ? shuffle([stop.a].concat(stop.wrong || [])) : null
     };
 
-    var html = '<div class="topbar"><button class="link" id="back">\u2039 Trails</button>' +
-      '<span class="levelname">' + L.name + '</span></div>' +
+    var html = '<div class="topbar">' + homeBtn() + '<span class="levelname">' + L.name + '</span></div>' +
       stripHtml(t, s.marks, idx) +
       '<p class="stopno">Stop ' + (idx + 1) + ' of ' + t.stops.length + '</p>' +
       '<h2 class="question" id="question">' + esc(stop.q) + '</h2>' +
-      (L.showRef ? '<p class="ref">' + esc(stop.ref) + '</p>' : '') +
-      (L.time ? '<div class="timer" id="timer"><div class="timer-track"><div class="timer-bar" id="bar"></div></div><span class="timer-secs" id="secs">' + L.time + '</span></div>' : '') +
-      '<div class="meta" id="meta"></div>' +
-      '<div class="hintline" id="hintline" aria-live="polite"></div>' +
-      '<form class="answer-form" id="form" autocomplete="off">' +
-      '<input class="answer-input" id="answer" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" aria-describedby="question" placeholder="Type your answer">' +
-      '<button class="primary" type="submit" id="submit">Submit</button></form>' +
-      '<div class="actions" id="actions">' +
-      (L.hints > 0 ? '<button type="button" id="hintbtn"></button>' : '') +
-      '<button type="button" id="reveal">Reveal answer</button></div>' +
-      '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>';
+      (L.showRef ? '<p class="ref">' + esc(stop.ref) + '</p>' : '');
+    if (choice) {
+      html += '<div class="choices" id="choices">';
+      cur.options.forEach(function (o, i) {
+        html += '<button type="button" class="choice" data-opt="' + i + '">' + esc(o) + '</button>';
+      });
+      html += '</div><div class="actions" id="actions"><button type="button" id="reveal">Reveal answer</button></div>';
+    } else {
+      html += '<div class="timer" id="timer"><span class="timer-label" id="tlabel"></span>' +
+        '<div class="timer-track"><div class="timer-bar" id="bar"></div></div><span class="timer-secs" id="secs"></span></div>' +
+        '<div class="meta" id="meta"></div>' +
+        '<div class="ready-row" id="readyrow"><button type="button" class="primary wide" id="ready">Ready</button></div>' +
+        '<div class="hintline" id="hintline" aria-live="polite"></div>' +
+        '<form class="answer-form" id="form" autocomplete="off">' +
+        '<input class="answer-input" id="answer" type="text" inputmode="text" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" aria-describedby="question" placeholder="Type your answer">' +
+        '<button class="primary" type="submit" id="submit">Submit</button></form>' +
+        '<div class="actions" id="actions">' +
+        (L.hints > 0 ? '<button type="button" id="hintbtn"></button>' : '') +
+        '<button type="button" id="reveal">Reveal answer</button></div>';
+    }
+    html += '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>';
     app.innerHTML = html;
 
-    $('#back').addEventListener('click', showMenu);
-    $('#form').addEventListener('submit', function (e) { e.preventDefault(); submitAnswer(); });
+    wireHome();
     $('#reveal').addEventListener('click', function () { finalize('o', 'Revealed.'); });
-    if (L.hints > 0) $('#hintbtn').addEventListener('click', giveHint);
+    if (choice) {
+      app.querySelectorAll('[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () { pickChoice(b); });
+      });
+    } else {
+      $('#form').addEventListener('submit', function (e) { e.preventDefault(); submitAnswer(); });
+      $('#ready').addEventListener('click', enterTyping);
+      if (L.hints > 0) $('#hintbtn').addEventListener('click', giveHint);
+      if (cur.phase === 'look') enterLookup(); else enterTyping();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Seeker: multiple choice ---------- */
+  function pickChoice(btn) {
+    if (!cur || cur.done || cur.phase !== 'choice') return;
+    var opt = cur.options[parseInt(btn.getAttribute('data-opt'), 10)];
+    if (opt === cur.stop.a) {
+      btn.classList.add('right');
+      finalize('c', 'Correct.', true);
+      return;
+    }
+    btn.classList.add('faded');
+    btn.disabled = true;
+    btn.setAttribute('aria-label', opt + ' (wrong)');
+    var fb = $('#feedback');
+    fb.className = 'feedback note';
+    fb.innerHTML = '<div class="fb-line">Not quite. Pick another.</div>';
+  }
+
+  /* ---------- Disciple and Scribe: look-up time, then typing time ---------- */
+  function enterLookup() {
+    cur.phase = 'look';
+    cur.lookEnd = Date.now() + cur.level.look * 1000;   // real clock, so it keeps counting while the app is away
+    $('#form').hidden = true;
+    var hb = $('#hintbtn'); if (hb) hb.hidden = true;
+    $('#readyrow').hidden = false;
+    $('#tlabel').textContent = 'Look it up';
+    $('#meta').textContent = 'Find the answer in your Bible or a Bible app, then tap Ready.';
+    paintTimer();
+    startTicking();
+  }
+  function enterTyping() {
+    if (!cur || cur.done || cur.phase === 'type') return;
+    cur.phase = 'type';
+    $('#form').hidden = false;
+    var hb = $('#hintbtn'); if (hb) hb.hidden = false;
+    $('#readyrow').hidden = true;
+    $('#tlabel').textContent = 'Type it';
     updateMeta();
     updateHintButton();
-    if (L.time) startTimer();
-    window.scrollTo(0, 0);
+    resetTypingClock();
+    startTicking();
     try { $('#answer').focus(); } catch (e) { /* ignore */ }
   }
-
-  /* ---------- hints ---------- */
-  function hintCap() {
-    var len = cur.stop.a.length;
-    return Math.min(cur.level.hints, len); // never reveals every letter
-  }
-  function updateHintButton() {
-    var b = $('#hintbtn'); if (!b) return;
-    var cap = hintCap();
-    if (cur.level.hints === Infinity) {
-      b.textContent = 'Hint';
-    } else {
-      b.textContent = 'Hint (' + Math.max(0, cap - cur.hints) + ' left)';
-    }
-    b.disabled = cur.done || cur.hints >= cap;
-  }
-  function giveHint() {
-    if (!cur || cur.done || cur.hints >= hintCap()) return;
-    cur.hints++;
-    var ans = cur.stop.a.toUpperCase();
-    var shown = Math.min(cur.hints - 1, ans.length - 1);
-    var cells = [];
-    for (var i = 0; i < ans.length; i++) cells.push(i < shown ? ans[i] : '_');
-    $('#hintline').innerHTML = esc(cells.join(' ')) + ' <small>' + ans.length + ' letters</small>';
-    updateHintButton();
-    try { $('#answer').focus(); } catch (e) { /* ignore */ }
-  }
-
-  /* ---------- timer ---------- */
-  function startTimer() {
-    stopTimer();
-    var L = cur.level;
-    cur.timeLeft = L.time * 1000;
+  function resetTypingClock() {
+    cur.timeLeft = cur.level.type * 1000;
     cur.last = performance.now();
     paintTimer();
+  }
+  function startTicking() {
+    stopTimer();
+    cur.last = performance.now();
     cur.timerId = setInterval(tick, 100);
   }
   function tick() {
     if (!cur || cur.done) return;
+    if (cur.phase === 'look') {
+      if (Date.now() >= cur.lookEnd) { enterTyping(); return; }
+      paintTimer();
+      return;
+    }
+    if (cur.phase !== 'type') return;
     var now = performance.now();
     var delta = now - cur.last;
     cur.last = now;
-    if (document.hidden) return;           // paused while the app is away
+    if (document.hidden) return;           // typing clock pauses while the app is away
     if (delta > 500) delta = 500;          // never count a long gap
     cur.timeLeft -= delta;
     if (cur.timeLeft <= 0) { cur.timeLeft = 0; paintTimer(); onTimeout(); return; }
@@ -303,14 +428,18 @@
   function paintTimer() {
     var bar = $('#bar'), secs = $('#secs'), box = $('#timer');
     if (!bar || !cur) return;
-    var total = cur.level.time * 1000;
-    bar.style.width = Math.max(0, (cur.timeLeft / total) * 100) + '%';
-    var s = Math.ceil(cur.timeLeft / 1000);
+    var total, left;
+    if (cur.phase === 'look') { total = cur.level.look * 1000; left = Math.max(0, cur.lookEnd - Date.now()); }
+    else { total = cur.level.type * 1000; left = Math.max(0, cur.timeLeft); }
+    bar.style.width = Math.max(0, (left / total) * 100) + '%';
+    var s = Math.ceil(left / 1000);
     secs.textContent = s;
-    if (box) box.classList.toggle('low', s <= 5);
+    if (box) { box.classList.toggle('low', s <= 5); box.classList.toggle('lookup', cur.phase === 'look'); }
   }
   document.addEventListener('visibilitychange', function () {
-    if (cur && !document.hidden) cur.last = performance.now();
+    if (!cur || document.hidden) return;
+    cur.last = performance.now();          // typing clock resumes from here
+    if (cur.phase === 'look') tick();      // look-up clock already kept running; check it now
   });
 
   function onTimeout() {
@@ -318,7 +447,39 @@
     cur.tries--;
     if (cur.tries <= 0) { finalize('o', 'Time\u2019s up.'); return; }
     note('Time\u2019s up. ' + triesText());
-    startTimer();
+    resetTypingClock();
+  }
+
+  /* ---------- hints: letter count, first letter, scrambled letters ---------- */
+  function scramble(word) {
+    var letters = word.split(''), out = word, n = 0;
+    if (new Set(letters).size < 2) return word;
+    while (out === word && n++ < 50) out = shuffle(letters).join('');
+    return out;
+  }
+  function hintCap() { return cur.level.hints; }
+  function updateHintButton() {
+    var b = $('#hintbtn'); if (!b) return;
+    var cap = hintCap();
+    b.textContent = 'Hint (' + Math.max(0, cap - cur.hints) + ' left)';
+    b.disabled = cur.done || cur.hints >= cap;
+  }
+  function giveHint() {
+    if (!cur || cur.done || cur.phase !== 'type' || cur.hints >= hintCap()) return;
+    cur.hints++;
+    var ans = cur.stop.a.toUpperCase();
+    var line;
+    if (cur.hints === 1) {
+      line = '<div class="hint">' + esc(ans.split('').map(function () { return '_'; }).join(' ')) + ' <small>' + ans.length + ' letters</small></div>';
+    } else if (cur.hints === 2) {
+      line = '<div class="hint">' + esc(ans[0] + ' ' + ans.slice(1).split('').map(function () { return '_'; }).join(' ')) + ' <small>first letter</small></div>';
+    } else {
+      if (!cur.scr) cur.scr = scramble(ans);
+      line = '<div class="hint">' + esc(cur.scr.split('').join(' ')) + ' <small>scrambled</small></div>';
+    }
+    $('#hintline').insertAdjacentHTML('beforeend', line);
+    updateHintButton();
+    try { $('#answer').focus(); } catch (e) { /* ignore */ }
   }
 
   /* ---------- answering ---------- */
@@ -328,6 +489,7 @@
   }
   function updateMeta() {
     var m = $('#meta'); if (!m || !cur) return;
+    if (cur.phase === 'look') return;
     if (cur.level.tries === Infinity) { m.textContent = ''; return; }
     if (cur.level.tries === 1) { m.textContent = 'One try.'; return; }
     m.textContent = 'Tries left: ' + cur.tries;
@@ -340,7 +502,7 @@
   }
 
   function submitAnswer() {
-    if (!cur || cur.done) return;
+    if (!cur || cur.done || cur.phase !== 'type') return;
     var input = $('#answer');
     var val = input.value;
     if (!canon(val)) { input.focus(); return; }
@@ -358,7 +520,7 @@
     note('Not quite. ' + triesText());
     input.value = '';
     input.focus();
-    if (cur.level.time) startTimer();
+    resetTypingClock();
   }
 
   function finalize(kind, msg, correct) {
@@ -374,9 +536,10 @@
     var fb = $('#feedback');
     fb.className = 'feedback ' + (kind === 'c' ? 'good' : 'open');
     var head = kind === 'c' ? '\u2713 ' + msg : '\u25CB ' + msg;
-    var body = kind === 'c'
-      ? ''
-      : '<div class="fb-line">The answer: <strong>' + esc(stop.a) + '</strong></div>';
+    var showAnswer = kind !== 'c' || cur.level.mode === 'choice';
+    var body = showAnswer
+      ? '<div class="fb-line">The answer: <strong>' + esc(stop.a) + '</strong></div>'
+      : '';
     fb.innerHTML = '<div class="fb-head">' + esc(head) + '</div>' + body +
       '<div class="fb-ref">' + esc(stop.ref) + '</div>' +
       '<button class="primary fb-next" id="next">' + (last ? 'Finish trail' : 'Next stop') + '</button>';
@@ -387,6 +550,8 @@
     var sb = $('#submit'); if (sb) sb.disabled = true;
     var rv = $('#reveal'); if (rv) rv.disabled = true;
     var hb = $('#hintbtn'); if (hb) hb.disabled = true;
+    var rd = $('#ready'); if (rd) rd.disabled = true;
+    app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
     var meta = $('#meta'); if (meta) meta.textContent = '';
     var strip = $('.strip');
     if (strip) strip.outerHTML = stripHtml(t, st[t.id].marks, -1);
@@ -398,7 +563,7 @@
     var t = trailById(id), s = loadState()[id];
     var n = counts(s.marks);
     var L = LEVELS[s.level];
-    var html = '<div class="topbar"><button class="link" id="back">\u2039 Trails</button><span class="levelname">' + L.name + '</span></div>' +
+    var html = '<div class="topbar">' + homeBtn() + '<span class="levelname">' + L.name + '</span></div>' +
       '<h2 class="finish-title">' + esc(t.name) + '</h2>' +
       '<p class="finish-sub">Trail complete \u00B7 \u2713 ' + n.c + ' \u00B7 \u25CB ' + n.o + '</p>' +
       '<ol class="finish-list" style="list-style:none">';
@@ -411,7 +576,7 @@
       '<button id="restart">Restart trail</button>' +
       '<button class="primary" id="home">Back to trails</button></div>';
     app.innerHTML = html;
-    $('#back').addEventListener('click', showMenu);
+    wireHome();
     $('#home').addEventListener('click', showMenu);
     $('#restart').addEventListener('click', function () { confirmRestart(id, function () { showPicker(id); }); });
     window.scrollTo(0, 0);
@@ -435,12 +600,41 @@
   }
 
   /* ---------- start ---------- */
-  window.__ST = { canon: canon, matches: matches, LEVELS: LEVELS };
-  showMenu();
+  window.__ST = { canon: canon, matches: matches, LEVELS: LEVELS, VERSION: VERSION };
+
+  // Page and offline-support updates, like the Workout App: reload when a new version takes over,
+  // but wait for the menu if the player is in the middle of a stop.
+  function busy() { return !!(cur && !cur.done); }
+  function onNewVersion() {
+    if (busy()) { pendingReload = true; return; }
+    location.reload();
+  }
+
+  function begin() {
+    var hadProgress = Object.keys(loadState()).length > 0;
+    var seen = getFlag('seen_version');
+    if (seen !== VERSION) {
+      if (hadProgress || seen) pendingWhatsNew = true;   // someone who played before sees the note once
+      else setFlag('seen_version', VERSION);             // brand-new player: nothing "new" to report
+    }
+    if (!getFlag('howto_ok')) showHowTo(true);
+    else if (pendingWhatsNew) showWhatsNew();
+    else showMenu();
+  }
+  begin();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadController) onNewVersion();
+      hadController = true;
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is optional */ });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { try { reg.update(); } catch (e) { /* ignore */ } }
+        });
+      }).catch(function () { /* offline support is optional */ });
     });
   }
 })();
